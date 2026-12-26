@@ -11,6 +11,8 @@ jobs:
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
+        with:
+          submodules: recursive
 
       - name: Install dependencies
         run: |
@@ -23,6 +25,7 @@ jobs:
           KBUILD_BUILD_HOST: UltimateKernel-A50-zstd66
         run: |
           set -eo pipefail
+          rm -f toolchain
           ./build.sh --automated --device a50 --variant oneui --android 12 -e --kernelsu
 
       - name: Collect outputs
