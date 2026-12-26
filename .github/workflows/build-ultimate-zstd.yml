@@ -1,0 +1,41 @@
+name: Build Ultimate Kernel A50 (SukiSU + zstd 6.6)
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - sukisu-zstd66
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y bzip2 lib32stdc++6 libc6-dev-i386 libncurses5 jq
+
+      - name: Build Ultimate Kernel A50 (Enforcing + SukiSU)
+        env:
+          KBUILD_BUILD_USER: gord
+          KBUILD_BUILD_HOST: UltimateKernel-A50-zstd66
+        run: |
+          set -eo pipefail
+          ./build.sh --automated --device a50 --variant oneui --android 12 -e --kernelsu
+
+      - name: Collect outputs
+        run: |
+          mkdir -p ./release
+          cp out/boot.img ./release/boot.img || true
+          find ./out -iname "*.zip" -exec cp {} ./release/ \; || true
+          cp .config ./release/kernel_config.txt || true
+          ls -lh ./release
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: Ultimate-Kernel-A50-SukiSU-zstd66
+          path: release/
+          if-no-files-found: error
