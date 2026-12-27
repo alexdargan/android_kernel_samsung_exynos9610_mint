@@ -1,0 +1,44 @@
+name: Build LOS24 Kernel A50 (AOSP + SukiSU + zstd 6.6)
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - los24-aosp
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y bzip2 lib32stdc++6 libc6-dev-i386 libncurses5 jq
+
+      - name: Build Ultimate Kernel A50 (Permissive + AOSP + SukiSU)
+        env:
+          KBUILD_BUILD_USER: gord
+          KBUILD_BUILD_HOST: LOS24Kernel-A50-zstd66
+        run: |
+          set -eo pipefail
+          rm -f toolchain
+          ./build.sh --automated --device a50 --variant aosp --android 11 -p --kernelsu
+
+      - name: Collect outputs
+        run: |
+          mkdir -p ./release
+          cp arch/arm64/boot/Image ./release/Image || true; cp out/boot.img ./release/boot.img || true
+          find ./out -iname "*.zip" -exec cp {} ./release/ \; || true
+          cp .config ./release/kernel_config.txt || true
+          ls -lh ./release
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: LOS24-Kernel-A50-SukiSU-zstd66
+          path: release/
+          if-no-files-found: error
