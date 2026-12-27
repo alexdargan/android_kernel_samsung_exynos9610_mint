@@ -19,14 +19,14 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y bzip2 lib32stdc++6 libc6-dev-i386 libncurses5 jq
 
-      - name: Build Ultimate Kernel A50 (Permissive + AOSP + SukiSU)
+      - name: Build Ultimate Kernel A50 (Enforcing + AOSP + SukiSU)
         env:
           KBUILD_BUILD_USER: gord
           KBUILD_BUILD_HOST: LOS24Kernel-A50-zstd66
         run: |
           set -eo pipefail
           rm -f toolchain
-          ./build.sh --automated --device a50 --variant aosp --android 11 -p --kernelsu
+          ./build.sh --automated --device a50 --variant aosp --android 11 --kernelsu
 
       - name: Collect outputs
         run: |
