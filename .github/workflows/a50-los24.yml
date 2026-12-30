@@ -1,0 +1,35 @@
+name: Build A50 LOS24 Ultimate (aosp-11-e)
+on:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    strategy:
+      fail-fast: false
+      matrix:
+        flavor: [clean, ksu]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install dependencies
+        run: sudo apt-get update && sudo apt-get install -y bzip2 lib32stdc++6 libc6-dev-i386 libncurses5 jq
+      - name: Build Ultimate Kernel (${{ matrix.flavor }})
+        run: |
+          set -eo pipefail
+          if [ "${{ matrix.flavor }}" = "ksu" ]; then
+            ./build.sh --automated --device a50 --variant aosp --android 11 -e --kernelsu
+          else
+            ./build.sh --automated --device a50 --variant aosp --android 11 -e
+          fi
+      - name: Verify config and binary
+        run: |
+          set -eo pipefail
+          grep -E 'CONFIG_(ANDROID_SAR_RAMDISK|ANDROID_BOOT_PARTITION|MALI_BIFROST_R26P0|SUPPORT_MASK_LAYER|EXYNOS_DECON_LCD_EA8076_A50|EROFS_FS|BPF_JIT|LRU_GEN|DEFAULT_IOSCHED|CC_OPTIMIZE_FOR_PERFORMANCE_O3|KSU|SECURITY_DEFEX)' .config || true
+          python3 -c 'd=open("out/boot.img","rb").read(); assert b"mask_layer\x00" in d, "NO mask_layer"; assert b"SAR_RD: Successfully loaded ramdisk" in d, "NO SAR_RD"; print("BIN_OK:", len(d))'
+          mkdir -p staging
+          cp out/boot.img "staging/boot-${{ matrix.flavor }}.img"
+          cp .config "staging/config-${{ matrix.flavor }}.txt"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ultimate-a50-a11-aosp-${{ matrix.flavor }}
+          path: staging/
+          if-no-files-found: error
