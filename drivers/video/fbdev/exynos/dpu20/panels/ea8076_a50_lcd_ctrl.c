@@ -1681,7 +1681,7 @@ static ssize_t mask_layer_store(struct device *dev,
 		return -ENODEV;
 
 	if (value) {
-		if (lcd->state == PANEL_STATE_SUSPENDED)
+		if (lcd->state != PANEL_STATE_RESUMED)
 			return -EINVAL;
 		WRITE_ONCE(decon_sysfs_mask_layer, 1);
 		if (!decon->current_mask_layer) {
