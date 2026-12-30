@@ -12,6 +12,15 @@ jobs:
       - uses: actions/checkout@v4
       - name: Install dependencies
         run: sudo apt-get update && sudo apt-get install -y bzip2 lib32stdc++6 libc6-dev-i386 libncurses5 jq
+      - name: Setup Proton Clang 13
+        run: |
+          set -eo pipefail
+          rm -rf toolchain
+          git clone --single-branch -b proton --depth 1 https://gitlab.com/TenSeventy7/exynos9610_toolchains_fresh.git toolchain
+          mv toolchain/bin/ld toolchain/bin/ld.orig 2>/dev/null || true
+          mv toolchain/bin/as toolchain/bin/as.orig 2>/dev/null || true
+          toolchain/bin/clang --version | head -n 1
+          ls -la toolchain/bin/ld.lld
       - name: Build Ultimate Kernel (${{ matrix.flavor }})
         run: |
           set -eo pipefail
