@@ -34,6 +34,7 @@ jobs:
           set -eo pipefail
           grep -E 'CONFIG_(ANDROID_SAR_RAMDISK|ANDROID_BOOT_PARTITION|MALI_BIFROST_R26P0|SUPPORT_MASK_LAYER|EXYNOS_DECON_LCD_EA8076_A50|EROFS_FS|BPF_JIT|LRU_GEN|DEFAULT_IOSCHED|CC_OPTIMIZE_FOR_PERFORMANCE_O3|KSU|SECURITY_DEFEX)' .config || true
           python3 -c 'd=open("out/boot.img","rb").read(); assert b"mask_layer\x00" in d, "NO mask_layer"; assert b"SAR_RD: Successfully loaded ramdisk" in d, "NO SAR_RD"; print("BIN_OK:", len(d))'
+          grep -q '^CONFIG_LTO_NONE=y$' .config && grep -q '^CONFIG_CC_OPTIMIZE_FOR_SIZE=y$' .config && grep -q '^CONFIG_HZ_250=y$' .config && grep -q '^CONFIG_ARM64_ERRATUM_832075=y$' .config && grep -q '^CONFIG_MALI_BIFROST_R26P0_R=y$' .config
           mkdir -p staging
           cp out/boot.img "staging/boot-${{ matrix.flavor }}.img"
           cp .config "staging/config-${{ matrix.flavor }}.txt"
