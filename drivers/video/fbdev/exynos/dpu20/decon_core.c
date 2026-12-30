@@ -2579,6 +2579,8 @@ config_err:
 }
 
 #if defined(CONFIG_SUPPORT_MASK_LAYER)
+int decon_sysfs_mask_layer;
+
 static bool decon_get_mask_layer(struct decon_device *decon,
 	struct decon_win_config_data *win_data)
 {
@@ -2595,6 +2597,9 @@ static bool decon_get_mask_layer(struct decon_device *decon,
 			mask = true;
 		}
 	}
+
+	if (READ_ONCE(decon_sysfs_mask_layer))
+		mask = true;
 
 	/* normal -> mask set wait_mask_layer_trigger */
 	/* mask -> normal set wait_mask_layer_trigger */
